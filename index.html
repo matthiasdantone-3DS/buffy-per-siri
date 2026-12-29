@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1020">
+  <meta name="description" content="Buffy per Siri: parla con Buffy dal Comando Rapido di Siri, senza aprire l'app di Alexa.">
+  <title>Buffy per Siri</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230d1020'/%3E%3Ccircle cx='50' cy='46' r='22' fill='%237c5cff'/%3E%3Crect x='24' y='70' width='52' height='10' rx='5' fill='%2322d3ee'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <strong>Buffy per Siri</strong>
+        <span class="sub">Alexa da iPhone, senza aprire l'app</span>
+      </div>
+    </div>
+    <span id="status" class="pill pill-demo">Modalità prova</span>
+  </header>
+
+  <main>
+    <nav class="tabs" role="tablist" aria-label="Sezioni">
+      <button class="tab is-active" data-tab="prova" role="tab" aria-selected="true">Prova</button>
+      <button class="tab" data-tab="siri" role="tab" aria-selected="false">Comando Siri</button>
+      <button class="tab" data-tab="guida" role="tab" aria-selected="false">Guida iPhone</button>
+      <button class="tab" data-tab="come" role="tab" aria-selected="false">Come funziona</button>
+    </nav>
+
+    <!-- ============ PROVA ============ -->
+    <section id="tab-prova" class="panel is-active">
+      <div class="hero">
+        <h1>Scrivi o detta una frase</h1>
+        <p>Buffy risponde qui. In modalità prova risponde un motore locale, senza internet.</p>
+      </div>
+
+      <div class="chat" id="chat" aria-live="polite">
+        <div class="msg bot">
+          <span class="who">Buffy</span>
+          <p>Ciao Matthias! Scrivimi una frase o premi il microfono. Posso dirti l'ora, fare un conto, raccontare una barzelletta. Prova: «che ore sono».</p>
+        </div>
+      </div>
+
+      <form class="composer" id="composer" autocomplete="off">
+        <textarea id="phrase" rows="2" maxlength="500" placeholder="Es. che ore sono…" enterkeyhint="send" aria-label="La tua frase"></textarea>
+        <div class="actions">
+          <button type="button" id="mic" class="btn btn-ghost" aria-label="Detta una frase" title="Detta una frase">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+          </button>
+          <button type="submit" id="send" class="btn btn-primary">Chiedi</button>
+        </div>
+      </form>
+
+      <div class="row between">
+        <label class="switch">
+          <input type="checkbox" id="autoSpeak" checked>
+          <span>Leggi la risposta ad alta voce</span>
+        </label>
+        <button type="button" class="linklike" id="clearChat">Pulisci</button>
+      </div>
+
+      <div class="card">
+        <h2>Modalità di risposta</h2>
+        <label class="switch">
+          <input type="checkbox" id="useWorker">
+          <span>Usa il mio Worker Cloudflare</span>
+        </label>
+        <div class="field">
+          <label for="workerUrl">Indirizzo del Worker</label>
+          <input type="url" id="workerUrl" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://buffybridge.dantonmatthias.workers.dev">
+        </div>
+        <p class="hint">Se il Worker non risponde, il sito usa di nuovo la modalità prova. Il codice del Worker è nella sezione «Guida iPhone».</p>
+      </div>
+
+      <div class="card">
+        <h2>Frasi di esempio</h2>
+        <div class="chips" id="chips">
+          <button class="chip" type="button">Che ore sono</button>
+          <button class="chip" type="button">Che giorno è</button>
+          <button class="chip" type="button">Quanto fa 12 per 8</button>
+          <button class="chip" type="button">Raccontami una barzelletta</button>
+          <button class="chip" type="button">Chi sei</button>
+          <button class="chip" type="button">Accendi la luce</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SIRI ============ -->
+    <section id="tab-siri" class="panel">
+      <div class="hero">
+        <h1>Il tuo Comando Rapido per Siri</h1>
+        <p>Copia questo testo, poi seguilo nell'app Comandi Rapidi. Sono 5 azioni.</p>
+      </div>
+
+      <div class="card">
+        <div class="row between">
+          <h2>Testo da copiare</h2>
+          <button type="button" class="btn btn-primary btn-small" id="copyShortcut">Copia</button>
+        </div>
+        <pre class="recipe" id="shortcutRecipe"></pre>
+        <button type="button" class="btn btn-ghost btn-small" id="copyUrl">Copia solo l'indirizzo del Worker</button>
+      </div>
+
+      <div class="card">
+        <h2>Come si usa</h2>
+        <ol class="steps">
+          <li>Apri <strong>Comandi Rapidi</strong> e tocca <strong>+</strong> in alto a destra.</li>
+          <li>Aggiungi <strong>Detta testo</strong>.</li>
+          <li>Aggiungi <strong>Ottieni contenuto di URL</strong>: incolla l'indirizzo qui sopra, scegli <strong>POST</strong> come metodo e <strong>JSON</strong> come corpo. Nel corpo aggiungi il campo <code>text</code> con il valore <strong>Testo dettato</strong>.</li>
+          <li>Aggiungi <strong>Ottieni valore dal dizionario</strong>: tocca la chiave e scrivi <code>reply</code>.</li>
+          <li>Aggiungi <strong>Parla testo</strong> e scegli <strong>Valore dal dizionario</strong>.</li>
+          <li>Rinomina il comando <strong>Chiedi a Buffy</strong>. Tocca il nome, poi <strong>Aggiungi a Siri</strong> e registra la frase «Chiedi a Buffy».</li>
+          <li>Di' «Ehi Siri, Chiedi a Buffy», poi la tua domanda. Siri legge la risposta di Buffy.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ GUIDA ============ -->
+    <section id="tab-guida" class="panel">
+      <div class="hero">
+        <h1>Guida passo per passo</h1>
+        <p>Solo iPhone. Circa 10 minuti in tutto.</p>
+      </div>
+
+      <div class="card">
+        <h2>1. Prova il sito</h2>
+        <ol class="steps">
+          <li>Apri la scheda <strong>Prova</strong>.</li>
+          <li>Scrivi una frase o tocca il microfono e parla.</li>
+          <li>Controlla che Buffy risponda. Se senti la voce, la lettura ad alta voce funziona.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2>2. Collega il Worker (facoltativo ma consigliato)</h2>
+        <p>Il sito funziona anche senza Worker, ma in modalità prova. Per far funzionare Siri serve un indirizzo che risponde a una richiesta <code>POST /ask</code>.</p>
+        <ol class="steps">
+          <li>Apri il <strong>dashboard di Cloudflare</strong> dal browser dell'iPhone: <strong>Workers &amp; Pages</strong> → <strong>BuffyBridge</strong> → <strong>Modifica codice</strong>.</li>
+          <li>Incolla il codice qui sotto in fondo al tuo Worker, prima di <code>export default</code>, e chiama la funzione nel gestore <code>fetch</code>:
+            <pre class="recipe small" id="workerSnippet"></pre>
+            <button type="button" class="btn btn-ghost btn-small" id="copySnippet">Copia codice</button>
+          </li>
+          <li>Oppure crea un Worker nuovo, cancella il codice e incolla il file <code>worker/ask-worker.js</code> della repository. È completo e indipendente.</li>
+          <li>Salva e pubblica. Se hai usato il Worker nuovo, copia il suo indirizzo.</li>
+          <li>Torna sul sito, scheda <strong>Prova</strong>, attiva <strong>Usa il mio Worker Cloudflare</strong>, incolla l'indirizzo e prova una frase. Il pallino in alto diventa verde: <strong>Worker collegato</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2>3. Crea il Comando Rapido</h2>
+        <p>Segui la scheda <strong>Comando Siri</strong>. Il comando fa 4 cose: prende la tua frase, la manda al Worker, prende il campo <code>reply</code> e lo legge ad alta voce.</p>
+      </div>
+
+      <div class="card">
+        <h2>4. Usalo</h2>
+        <ol class="steps">
+          <li>Di' «Ehi Siri, Chiedi a Buffy».</li>
+          <li>Parla dopo il bip.</li>
+          <li>Ascolta la risposta. L'app di Alexa resta chiusa.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ COME FUNZIONA ============ -->
+    <section id="tab-come" class="panel">
+      <div class="hero">
+        <h1>Come funziona, in modo onesto</h1>
+        <p>Le strade possibili, e quella che ho scelto.</p>
+      </div>
+
+      <div class="card">
+        <h2>La strada scelta: Comando Rapido → Worker → voce di Siri</h2>
+        <p>Siri prende la frase con «Detta testo», la manda al tuo Worker, riceve il testo della risposta e lo legge ad alta voce. Funziona oggi, senza approvazioni Amazon.</p>
+        <p class="hint">Limite: la voce è quella di Siri, non quella di Alexa. Il testo della risposta arriva dal tuo Worker.</p>
+      </div>
+
+      <div class="card">
+        <h2>Alexa Voice Service (AVS): perché no</h2>
+        <p>AVS serve per costruire Alexa dentro un dispositivo o un prodotto registrato su Amazon. Vuole un prodotto approvato, un accesso con Login with Amazon e audio del microfono. Non è un'API pubblica per mandare una frase e ricevere la voce di Alexa. Non l'ho usata: sarebbe una versione a metà.</p>
+      </div>
+
+      <div class="card">
+        <h2>La tua skill «Buffy» (già tua)</h2>
+        <p>La skill <code>amzn1.ask.skill.23de6413-…e260</code> risponde quando parli a un dispositivo Alexa. Amazon non permette a un sito o a un Comando Rapido di chiamare una skill personale come se fosse un'API. Per questo il Worker ha un indirizzo <code>/ask</code> separato: è il posto giusto per collegare in futuro AVS o un'altra logica.</p>
+      </div>
+
+      <div class="card">
+        <h2>Altre strade scartate</h2>
+        <ul class="steps">
+          <li>API non ufficiali di Alexa: si rompono e chiedono cookie del tuo account. Sconsigliate.</li>
+          <li>Alexa+: non ha un'API pubblica per i Comandi Rapidi.</li>
+          <li>Skill Smart Home: funziona solo per dispositivi smart, non per domande libere.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Progetto di Matthias · <a href="https://github.com/matthiasdantone-3DS/buffy-per-siri" target="_blank" rel="noopener">Codice su GitHub</a></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
